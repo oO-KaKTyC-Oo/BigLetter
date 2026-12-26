@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: AssemblyProduct("BigLetter")]
 
 public class Editor : Form
@@ -27,7 +27,12 @@ public class Editor : Form
     static void Main()
     {
         Application.EnableVisualStyles();
-        Application.Run(new Editor(true));
+        using (var instance = new System.Threading.Mutex(false, @"Local\BigLetter.1.1"))
+        {
+            try { if (!instance.WaitOne(0)) return; }
+            catch (System.Threading.AbandonedMutexException) { }
+            using (var tray = new Tray()) Application.Run(tray);
+        }
     }
 
     public Editor(bool hotkey)
@@ -143,4 +148,5 @@ public class Editor : Form
         catch (InvalidOperationException) { timer.Stop(); status.Text = "Не удалось заменить выделение"; }
     }
 }
+
 
